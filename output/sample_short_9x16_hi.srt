@@ -1,0 +1,23 @@
+1
+00:00:00,000 --> 00:00:10,049
+Hey there, tech geeks! Ready for a tech horror story? AI is lurking in the shadows, and it’s about to jump out and scare you!
+
+2
+00:00:10,049 --> 00:00:23,981
+This week, Security Affairs brought us round 14 of their AI-cybersecurity newsletter. It’s full of the latest threats and how to avoid them, like a cybersecurity detective story!
+
+3
+00:00:23,981 --> 00:00:36,377
+They dive deep into AI exploits and how to spot them. It’s like they’re pulling back the curtain on the cyber-world, revealing all the tricks hackers use and how to fight back.
+
+4
+00:00:36,377 --> 00:00:48,475
+But here’s the twist: they point out common tech habits we all have. It’s like they found out how we secretly leave the doors unlocked on our computers, making us vulnerable to hackers.
+
+5
+00:00:48,475 --> 00:01:02,940
+So, keep your tech habits in check. They show us how to strengthen our cybersecurity like building a firewall to keep hackers at bay. And here’s a secret: always have a strong password for your favorite online game!
+
+6
+00:01:02,940 --> 00:01:16,979
+Remember, it’s not just about the latest tools and tricks, but also about knowing your tech habits. Stay alert, stay smart, and stay secure. Here’s to a cyber-safe future!

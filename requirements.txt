@@ -1,0 +1,12 @@
+fastapi>=0.110.0
+uvicorn>=0.27.0
+pydantic>=2.6.0
+pillow>=10.0.0
+matplotlib>=3.8.0
+numpy>=1.26.0
+requests>=2.31.0
+google-auth-oauthlib>=1.2.0
+google-genai>=1.0.0
+# Local Apache-2.0 CPU TTS (safe for commercial YouTube monetization):
+kokoro-onnx>=0.4.0
+soundfile>=0.12.1

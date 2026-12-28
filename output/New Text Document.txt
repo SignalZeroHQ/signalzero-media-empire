@@ -1,0 +1,1 @@
+cd "C:\Users\Parthiv\OneDrive\Desktop\Channel Automation\autonomous_ai_media_empire"; git add .; git status --short; git commit -m "Initial commit: SignalZero autonomous media empire"; git remote add origin https://github.com/SignalZeroHQ/signalzero-media-empire.git; git push -u origin main

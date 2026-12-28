@@ -1,0 +1,25 @@
+# Secrets & OAuth credentials (NEVER commit!)
+.env
+client_secret*.json
+token.json
+*API*Key*.txt
+*api*key*.txt
+*.pem
+
+# Python / venv / cache
+.venv/
+__pycache__/
+*.py[cod]
+
+# Local ML models (large downloads)
+models/
+
+# Local DB, heavy media & temporary render files
+data/*.db
+data/*.db-wal
+data/*.db-shm
+output/_tmp_render/
+output/videos/
+output/preview_formats/
+output/*.mp4
+output/*.wav

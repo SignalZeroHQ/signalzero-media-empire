@@ -1,0 +1,38 @@
+name: Zero-Cost Daily Analytics & Report
+
+on:
+  schedule:
+    # Runs daily at 09:30 IST (04:00 UTC) — works even when your Windows PC is OFF!
+    - cron: "0 4 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  cloud-lightweight-ops:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install lightweight dependencies (no TTS/GPU needed)
+        run: pip install requests
+
+      - name: Check live YouTube Analytics (reads GitHub Secrets only; INR 0.00)
+        env:
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YOUTUBE_OAUTH_REFRESH_TOKEN: ${{ secrets.YOUTUBE_OAUTH_REFRESH_TOKEN }}
+        run: |
+          if [ -n "$YOUTUBE_OAUTH_REFRESH_TOKEN" ]; then
+            python scripts/fetch_youtube_analytics.py
+          else
+            echo "YouTube OAuth secrets not configured in GitHub Secrets yet — skipping cleanly."
+          fi

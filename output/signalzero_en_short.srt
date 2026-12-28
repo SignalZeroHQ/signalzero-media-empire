@@ -1,0 +1,23 @@
+1
+00:00:00,000 --> 00:00:04,887
+A 3-second clip of your voice is enough to clone you for a fake emergency call.
+
+2
+00:00:04,887 --> 00:00:11,352
+Scammers copy voice notes from social media and call family asking for urgent UPI transfers.
+
+3
+00:00:11,352 --> 00:00:15,705
+They demand instant money and tell you not to call anyone else to check.
+
+4
+00:00:15,705 --> 00:00:21,168
+The payment goes to a stranger's UPI ID or a new number instead of your relative.
+
+5
+00:00:21,168 --> 00:00:25,756
+Hang up immediately and call the person back on their saved contact number.
+
+6
+00:00:25,756 --> 00:00:32,072
+Set a family code word today. Follow SignalZero for daily AI and cyber safety tips.

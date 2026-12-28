@@ -1,0 +1,15 @@
+1
+00:00:00,000 --> 00:00:07,361
+If you are a Rogers customer, listen up. The company just confirmed a security incident exposed customer data.
+
+2
+00:00:07,361 --> 00:00:15,021
+Telecompaper confirms that official notices are going out right now. Check your emails and secure your accounts immediately.
+
+3
+00:00:15,021 --> 00:00:22,980
+Breached data often fuels convincing phishing scams. Never click suspicious links or share verification codes with anyone.
+
+4
+00:00:22,980 --> 00:00:31,152
+Stay safe out there by locking down your accounts with strong passwords and continuous monitoring. Hit subscribe for more updates.
