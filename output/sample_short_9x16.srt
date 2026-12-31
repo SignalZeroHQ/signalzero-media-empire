@@ -1,15 +1,11 @@
 1
-00:00:00,000 --> 00:00:07,361
-If you are a Rogers customer, listen up. The company just confirmed a security incident exposed customer data.
+00:00:00,000 --> 00:00:09,303
+Happy seventeenth birthday to KrebsOnSecurity. It is wild to think this legendary blog has been dropping truth bombs for seventeen years straight.
 
 2
-00:00:07,361 --> 00:00:15,021
-Telecompaper confirms that official notices are going out right now. Check your emails and secure your accounts immediately.
+00:00:09,303 --> 00:00:16,856
+Here is the wild part. Even though fewer stories dropped this year, the site actually pulled in a record number of readers.
 
 3
-00:00:15,021 --> 00:00:22,980
-Breached data often fuels convincing phishing scams. Never click suspicious links or share verification codes with anyone.
-
-4
-00:00:22,980 --> 00:00:31,152
-Stay safe out there by locking down your accounts with strong passwords and continuous monitoring. Hit subscribe for more updates.
+00:00:16,856 --> 00:00:23,279
+A massive shoutout to everyone reading, whether you are a day-one veteran or a brand new critic stopping by.

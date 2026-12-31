@@ -161,7 +161,7 @@ def main() -> None:
     init_db()
     load_dotenv(ROOT / ".env")
     FinancialController()
-    privacy = args.privacy or os.getenv("AUTO_UPLOAD_PRIVACY", "unlisted")
+    privacy = args.privacy or os.getenv("AUTO_UPLOAD_PRIVACY", "public")
 
     if not args.skip_upload:
         retry_pending_youtube_uploads(privacy=privacy)
@@ -226,6 +226,16 @@ def main() -> None:
                     mark_youtube_retry(hi_video["asset_id"], str(exc))
                     print(f"[HI] UPLOAD_QUEUED_FOR_RETRY: {exc}", flush=True)
 
+        if not args.skip_upload and en_qc.get("passed") and en_mp4.exists():
+            # Optional Facebook Page Reels auto-cross-post (only runs when Meta OAuth is configured in .env)
+            try:
+                from publish_facebook import is_configured as fb_ready, publish_facebook_reel
+                if fb_ready():
+                    fb_res = publish_facebook_reel(en_mp4, en_desc)
+                    print(f"[FB] PUBLISHED_CONFIRMED: {fb_res['url']}", flush=True)
+            except Exception as fb_exc:
+                print(f"[FB] CROSSPOST_SKIPPED (continuing safely): {fb_exc}", flush=True)
+
     print("=== [4/5] Pulling Live YouTube Analytics into SQLite ===", flush=True)
     try:
         analytics_res = fetch_and_store_analytics()
@@ -233,10 +243,27 @@ def main() -> None:
     except Exception as exc:
         print(f"ANALYTICS_ERROR (continuing safely): {exc}", flush=True)
 
+    try:
+        from app.format_engine import prune_underperforming_formats
+        prune_underperforming_formats(min_total_videos=15)
+    except Exception:
+        pass
+
     print("=== [5/5] Generating Daily Report & Refreshing Dashboard ===", flush=True)
     report = generate_report("daily")
     export_html(OUTPUT_DIR / "media_empire_dashboard.html")
     print("REPORT_OK:", report.get("report_date") if isinstance(report, dict) else "saved", flush=True)
+
+    try:
+        from app.notifier import notify_windows, record_run_status
+        has_retry = any(u.get("status") == "RETRY_PENDING" for u in uploads)
+        status_label = "RETRY_PENDING" if has_retry else str(result.get("status", "OK"))
+        summary_msg = f"Format: {result.get('video_format')} | Trend: {str(result.get('selected_trend', ''))[:60]}"
+        record_run_status(status_label, summary_msg, {"uploads": uploads, "archive_dir": result.get("archive_dir")})
+        if has_retry:
+            notify_windows("SignalZero: Upload Queued", "Hit a temporary YouTube limit; saved for auto-retry on the next run.")
+    except Exception:
+        pass
 
 
 if __name__ == "__main__":

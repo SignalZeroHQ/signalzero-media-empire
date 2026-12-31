@@ -1,0 +1,17 @@
+{
+  "status": "OK",
+  "summary": "Format: investigative_dossier | Trend: Happy 17th Birthday to KrebsOnSecurity.com",
+  "details": {
+    "uploads": [
+      {
+        "lang": "EN",
+        "status": "PUBLISHED",
+        "video_id": "F_zLTKRb8zs",
+        "url": "https://www.youtube.com/watch?v=F_zLTKRb8zs",
+        "privacy": "unlisted"
+      }
+    ],
+    "archive_dir": "C:\\Users\\Parthiv\\OneDrive\\Desktop\\Channel Automation\\autonomous_ai_media_empire\\output\\videos\\0019_happy_17th_birthday_to_krebsonsecurity_com"
+  },
+  "updated_at": "2026-12-31T13:28:50.091703+00:00"
+}

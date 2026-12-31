@@ -208,6 +208,12 @@ class TrendIntelligenceAgent:
         monet = 9.5 if any(k in blob for k in ["saas", "tool", "vpn", "security", "ai", "cloud", "coding", "api"]) else 7.5
         feas = 9.5
 
+        # Penalize low-CTR fluffy greetings/anniversaries/promos so high-stakes tech stories win
+        fluff_penalty = 0.0
+        if any(k in blob for k in ["happy birthday", "birthday to", "anniversary", "celebrates", "webinar", "podcast episode", "sponsor"]):
+            fluff_penalty = -30.0
+        high_stakes_bonus = 6.0 if any(k in blob for k in ["vulnerability", "zero-day", "exposed", "scam", "malware", "phishing", "million", "billion", "warning"]) else 0.0
+
         breakdown = {
             "trend_acceleration": round(accel, 1),
             "audience_demand": round(demand, 1),
@@ -217,7 +223,7 @@ class TrendIntelligenceAgent:
             "monetisation_potential": round(monet, 1),
             "production_feasibility": round(feas, 1),
         }
-        total = round(sum(breakdown.values()), 1)
+        total = round(max(0.0, sum(breakdown.values()) + high_stakes_bonus + fluff_penalty), 1)
         return breakdown, total
 
     def discover_from_rss(self, timeout: int = 8) -> List[Dict[str, Any]]:
@@ -246,11 +252,35 @@ class TrendIntelligenceAgent:
                 log_agent("TREND_INTELLIGENCE", "rss_fetch_fallback", "SKIPPED", {"feed": feed["name"], "error": str(exc)[:180]})
         return discovered
 
+    @staticmethod
+    def _title_tokens(text: str) -> set:
+        stop = {"the", "a", "an", "to", "of", "in", "on", "for", "and", "or", "is", "are", "with", "at", "by", "from", "as", "new", "after"}
+        return {w for w in re.findall(r"[a-z0-9]+", text.lower()) if len(w) >= 3 and w not in stop}
+
+    def _is_duplicate_headline(self, title: str, existing_token_sets: List[set]) -> bool:
+        toks = self._title_tokens(title)
+        if len(toks) < 3:
+            return False
+        for ex in existing_token_sets:
+            if not ex:
+                continue
+            overlap = len(toks & ex)
+            union = len(toks | ex)
+            if union > 0 and (overlap / union) >= 0.55:
+                return True
+        return False
+
     def ingest_candidates(self, candidates: List[Dict[str, Any]], brand_slug: str = "signalzero") -> List[int]:
         inserted_ids = []
+        skipped_dupes = 0
         with get_conn() as conn:
+            recent_rows = conn.execute("SELECT title FROM trends ORDER BY id DESC LIMIT 120").fetchall()
+            existing_token_sets = [self._title_tokens(r["title"]) for r in recent_rows]
             for c in candidates:
                 fp = hashlib.sha256(f"{c['title'].lower().strip()}|{c['source_url']}".encode()).hexdigest()[:24]
+                if self._is_duplicate_headline(c["title"], existing_token_sets):
+                    skipped_dupes += 1
+                    continue
                 safety_status, safety_reason = self._safety_gate(c["title"], c.get("summary", ""))
                 breakdown, total = self.score_topic(c["title"], c.get("summary", ""), c.get("category", "ai_tech"))
                 editorial_status = "SKIPPED" if safety_status != "SAFE" else "DISCOVERED"
@@ -266,7 +296,8 @@ class TrendIntelligenceAgent:
                 ))
                 if cur.rowcount > 0:
                     inserted_ids.append(cur.lastrowid)
-        log_agent("TREND_INTELLIGENCE", "ingest_candidates", "OK", {"attempted": len(candidates), "inserted": len(inserted_ids)})
+                    existing_token_sets.append(self._title_tokens(c["title"]))
+        log_agent("TREND_INTELLIGENCE", "ingest_candidates", "OK", {"attempted": len(candidates), "inserted": len(inserted_ids), "deduped": skipped_dupes})
         return inserted_ids
 
     def select_top_safe_trend(self, brand_slug: str = "signalzero") -> Optional[Dict[str, Any]]:
@@ -451,6 +482,7 @@ class ScriptwriterAgent:
             f"STRICT QUALITY RULES:\n"
             f"- NEVER use cheesy metaphors (no 'superhero with a shield', 'secret warriors', 'weak lock on your door').\n"
             f"- NEVER output 1-word headlines or 1-word card_text (BAD: 'HERE', 'NOW', 'INSIDE', 'LOOK').\n"
+            f"- Beat 1 ('hook') MUST open immediately with a concrete risk, number, or surprising fact that stops scrolling in under 2 seconds — never a generic intro.\n"
             f"- Every beat MUST teach a concrete fact, risk, or practical takeaway directly tied to the topic.\n"
             f"- Output STRICT JSON with key \"sections\" containing BETWEEN 3 AND 7 objects (quick alert = 3-4, explainer = 5-6, deep story = 7). Start with \"hook\" and end with \"conclusion\".\n"
             f"Each object must have:\n"
@@ -1470,25 +1502,102 @@ class VideoProductionAgent:
                 prev_label = out_label
                 offset += slide_durations[idx]
 
+            # Build subtle local NumPy transition SFX WAV (hook pop + beat whooshes, INR 0.00)
+            sfx_wav = tmp_dir / "transition_sfx.wav"
+            sfx_ok = False
+            try:
+                from .audio_sfx import generate_sfx_track
+                t_points = []
+                acc = 0.0
+                for d_i in slide_durations[:-1]:
+                    acc += d_i
+                    t_points.append(acc)
+                generate_sfx_track(t_points, max(1.0, sum(slide_durations)), sfx_wav)
+                sfx_ok = sfx_wav.exists()
+            except Exception:
+                sfx_ok = False
+
+            # Build safe-zone kinetic ASS captions (3-4 word bursts synced to beat durations)
+            ass_path = tmp_dir / "captions.ass"
+            ass_ok = False
+            try:
+                def _ass_ts(sec: float) -> str:
+                    h_i = int(sec // 3600)
+                    m_i = int((sec % 3600) // 60)
+                    s_f = sec % 60
+                    return f"{h_i}:{m_i:02d}:{s_f:05.2f}"
+                header = (
+                    "[Script Info]\nScriptType: v4.00+\nPlayResX: 1080\nPlayResY: 1920\n\n"
+                    "[V4+ Styles]\n"
+                    "Format: Name,Fontname,Fontsize,PrimaryColour,SecondaryColour,OutlineColour,BackColour,"
+                    "Bold,Italic,Underline,StrikeOut,ScaleX,ScaleY,Spacing,Angle,BorderStyle,Outline,Shadow,"
+                    "Alignment,MarginL,MarginR,MarginV,Encoding\n"
+                    "Style: Kinetic,Segoe UI,46,&H00FFFFFF,&H00FFE500,&H00080C14,&H80000000,"
+                    "-1,0,0,0,100,100,0,0,1,4,2,2,90,150,360,1\n\n"
+                    "[Events]\nFormat: Layer,Start,End,Style,Name,MarginL,MarginR,MarginV,Effect,Text\n"
+                )
+                ev_lines = []
+                t_cur = 0.0
+                for sec, dur in zip(sections, slide_durations):
+                    words = str(sec.get("text", "")).strip().split()
+                    if not words:
+                        t_cur += dur
+                        continue
+                    chunks = [" ".join(words[i:i + 4]) for i in range(0, len(words), 4)]
+                    ch_dur = dur / max(1, len(chunks))
+                    for ci, ch in enumerate(chunks):
+                        cs = t_cur + ci * ch_dur
+                        ce = min(t_cur + dur, cs + ch_dur)
+                        clean_ch = ch.replace("{", "").replace("}", "").replace("\n", " ")
+                        ev_lines.append(f"Dialogue: 0,{_ass_ts(cs)},{_ass_ts(ce)},Kinetic,,0,0,0,,{clean_ch}")
+                    t_cur += dur
+                if ev_lines:
+                    ass_path.write_text(header + "\n".join(ev_lines) + "\n", encoding="utf-8")
+                    ass_ok = True
+            except Exception:
+                ass_ok = False
+
             a_base = len(clip_paths)
-            if narration_wav and narration_wav.exists():
+            if narration_wav and narration_wav.exists() and sfx_ok:
+                inputs.extend(["-i", str(narration_wav), "-i", str(wav_path), "-i", str(sfx_wav)])
+                a_filter = (
+                    f"[{a_base}:a]volume=1.0[va];"
+                    f"[{a_base+1}:a]volume=0.11[ba];"
+                    f"[{a_base+2}:a]volume=0.55[sa];"
+                    f"[va][ba][sa]amix=inputs=3:duration=first:dropout_transition=2[aout]"
+                )
+                a_map = "[aout]"
+            elif narration_wav and narration_wav.exists():
                 inputs.extend(["-i", str(narration_wav), "-i", str(wav_path)])
                 a_filter = f"[{a_base}:a]volume=1.0[va];[{a_base+1}:a]volume=0.12[ba];[va][ba]amix=inputs=2:duration=first:dropout_transition=2[aout]"
-                fc_str = ";".join(v_filters + [a_filter])
                 a_map = "[aout]"
             else:
                 inputs.extend(["-i", str(wav_path)])
-                fc_str = ";".join(v_filters)
+                a_filter = ""
                 a_map = f"{a_base}:a"
 
-            cmd = [
-                "ffmpeg", "-y", *inputs, "-filter_complex", fc_str,
-                "-map", prev_label, "-map", a_map,
-                "-c:v", "libx264", "-preset", "veryfast", "-r", str(fps), "-pix_fmt", "yuv420p",
-                "-c:a", "aac", "-b:a", "128k", "-ar", "48000",
-                "-shortest", "-movflags", "+faststart", str(out_mp4),
-            ]
-            subprocess.run(cmd, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            # Burn in kinetic ASS captions cleanly; fallback silently without captions if libass unavailable
+            def _run_mux(with_ass: bool) -> None:
+                vf_list = list(v_filters)
+                v_out_label = prev_label
+                if with_ass and ass_ok:
+                    esc_ass = str(ass_path.resolve().as_posix()).replace(":", "\\:")
+                    vf_list.append(f"{prev_label}ass='{esc_ass}'[vcap]")
+                    v_out_label = "[vcap]"
+                fc = ";".join(vf_list + ([a_filter] if a_filter else []))
+                cmd = [
+                    "ffmpeg", "-y", *inputs, "-filter_complex", fc,
+                    "-map", v_out_label, "-map", a_map,
+                    "-c:v", "libx264", "-preset", "veryfast", "-r", str(fps), "-pix_fmt", "yuv420p",
+                    "-c:a", "aac", "-b:a", "128k", "-ar", "48000",
+                    "-shortest", "-movflags", "+faststart", str(out_mp4),
+                ]
+                subprocess.run(cmd, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+            try:
+                _run_mux(with_ass=ass_ok)
+            except Exception:
+                _run_mux(with_ass=False)
         except Exception as exc:
             motion_ok = False
             log_agent("VIDEO_PRODUCTION", "motion_fallback", "SKIPPED", {"error": str(exc)[:200]})

@@ -282,8 +282,9 @@ def research_and_add_new_variety(trend: Dict[str, Any], force: bool = False) -> 
     try:
         cand = json.loads(m.group(0))
         fid = _slugify(str(cand.get("id") or cand.get("name") or ""))
-        if not fid or fid in existing_ids:
-            log_agent("FORMAT_RESEARCH", "research_variety", "SKIPPED", {"reason": f"Duplicate or empty id '{fid}'"})
+        bad_tokens = ("fresh_", "distinctive", "new_format", "custom_format", "untitled", "placeholder", "generic", "format_name")
+        if not fid or fid in existing_ids or len(fid.split("_")) > 3 or any(tok in fid for tok in bad_tokens):
+            log_agent("FORMAT_RESEARCH", "research_variety", "SKIPPED", {"reason": f"Rejected duplicate/generic/overlong id '{fid}'"})
             return None
         layout = str(cand.get("layout_engine", "")).strip().lower()
         if layout not in VALID_LAYOUT_ENGINES:
@@ -455,3 +456,43 @@ def choose_best_format_for_trend(trend: Dict[str, Any], allow_research: bool = T
     )
     print(f"[FormatEngine] Picked '{chosen['name']}' ({chosen['id']}) via {picker_engine} | Why: {reasoning}", flush=True)
     return {"blueprint": chosen, "reasoning": reasoning, "picker_engine": picker_engine}
+
+
+def prune_underperforming_formats(min_total_videos: int = 15) -> List[str]:
+    """Retires the weakest non-seed format once enough real LIVE_API views exist.
+
+    Never drops below the 5 core seed formats and never prunes when view data is 0.
+    """
+    lib = load_library()
+    formats = lib.get("formats", [])
+    if len(formats) <= 5:
+        return []
+    total_uses = sum(int(f.get("use_count", 0)) for f in formats)
+    if total_uses < min_total_videos:
+        return []
+    perf = _load_performance_signals()
+    if len(perf) < 2 or max(perf.values(), default=0.0) <= 0.0:
+        return []
+
+    non_seed_measured = [
+        f for f in formats
+        if f.get("origin") != "seed" and int(f.get("use_count", 0)) >= 3 and f["id"] in perf
+    ]
+    if not non_seed_measured:
+        return []
+    overall_avg = sum(perf.values()) / len(perf)
+    weakest = min(non_seed_measured, key=lambda f: perf[f["id"]])
+    if perf[weakest["id"]] >= overall_avg * 0.45:
+        return []
+
+    removed_id = weakest["id"]
+    lib["formats"] = [f for f in formats if f["id"] != removed_id]
+    lib["recent_history"] = [x for x in lib.get("recent_history", []) if x != removed_id]
+    save_library(lib)
+    log_agent("FORMAT_STRATEGIST", "prune_underperforming", "OK", {
+        "removed": removed_id,
+        "avg_views": round(perf[removed_id], 1),
+        "overall_avg": round(overall_avg, 1),
+    })
+    print(f"[FormatEngine] Pruned underperforming format '{removed_id}' (avg {perf[removed_id]:.1f} vs overall {overall_avg:.1f}).", flush=True)
+    return [removed_id]

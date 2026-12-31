@@ -1,13 +1,13 @@
 {
   "version": 1,
-  "updated_at": "2026-12-28T12:26:51.702103+00:00",
+  "updated_at": "2026-12-31T13:28:05.332155+00:00",
   "recent_history": [
-    "chat_dialogue",
-    "invisible_haze",
     "kinetic_news_flash",
     "chat_dialogue",
     "cinematic_story",
-    "late_night_signal"
+    "late_night_signal",
+    "editorial_minimal",
+    "investigative_dossier"
   ],
   "formats": [
     {
@@ -194,8 +194,8 @@
         "fade",
         "smoothup"
       ],
-      "use_count": 0,
-      "last_used_at": null,
+      "use_count": 1,
+      "last_used_at": "2026-12-28T13:05:07.473349+00:00",
       "origin": "seed"
     },
     {
@@ -226,145 +226,11 @@
         "wipeup",
         "dissolve"
       ],
-      "use_count": 0,
-      "last_used_at": null,
+      "use_count": 1,
+      "last_used_at": "2026-12-31T13:28:05.331144+00:00",
       "origin": "researched_ollama_local",
       "inspired_by": "Silent Browser Extensions Tracking Users",
       "created_at": "2026-12-28T08:11:43.753405+00:00"
-    },
-    {
-      "id": "silent_browser_extension_tracking",
-      "name": "Hidden Haze",
-      "layout_engine": "cinematic_story",
-      "description": "A suspenseful, slow-paced visual exploration of hidden browser extensions.",
-      "best_for": [
-        "security",
-        "tech",
-        "privacy",
-        "shorts",
-        "news"
-      ],
-      "bg_color": "#0A0F1E",
-      "primary_color": "#38BDF8",
-      "secondary_color": "#F59E0B",
-      "badge_label": "SUSPENSE",
-      "camera_pack": [
-        "push_in",
-        "pan_lr",
-        "pull_out",
-        "drift_up"
-      ],
-      "transition_pack": [
-        "fade",
-        "smoothleft",
-        "wipeup",
-        "dissolve"
-      ],
-      "use_count": 0,
-      "last_used_at": null,
-      "origin": "researched_ollama_local",
-      "inspired_by": "Silent Browser Extensions Tracking Users",
-      "created_at": "2026-12-28T08:11:52.847144+00:00"
-    },
-    {
-      "id": "invisible_haze",
-      "name": "Invisible Haze",
-      "layout_engine": "cinematic_story",
-      "description": "A suspenseful, cinematic journey through the unseen data trails left by silent browser extensions.",
-      "best_for": [
-        "privacy_alert",
-        "short_story",
-        "tech_scramble",
-        "data_security"
-      ],
-      "bg_color": "#0A0F1E",
-      "primary_color": "#38BDF8",
-      "secondary_color": "#F59E0B",
-      "badge_label": "HIDDEN_DATA",
-      "camera_pack": [
-        "push_in",
-        "pan_lr",
-        "pull_out",
-        "drift_up"
-      ],
-      "transition_pack": [
-        "fade",
-        "smoothleft",
-        "wipeup",
-        "dissolve"
-      ],
-      "use_count": 1,
-      "last_used_at": "2026-12-28T08:12:42.391072+00:00",
-      "origin": "researched_ollama_local",
-      "inspired_by": "Silent Browser Extensions Tracking Users",
-      "created_at": "2026-12-28T08:11:58.918215+00:00"
-    },
-    {
-      "id": "fresh_and_distinctive_format",
-      "name": "SecureAlert",
-      "layout_engine": "cinematic_story",
-      "description": "A suspenseful, cinematic journey through cybersecurity risks and the Maybank Singapore breach",
-      "best_for": [
-        "cybersecurity",
-        "news",
-        "customers",
-        "financial"
-      ],
-      "bg_color": "#0A0F1E",
-      "primary_color": "#38BDF8",
-      "secondary_color": "#F59E0B",
-      "badge_label": "SECURITYALERT",
-      "camera_pack": [
-        "push_in",
-        "pan_lr",
-        "pull_out",
-        "drift_up"
-      ],
-      "transition_pack": [
-        "fade",
-        "smoothleft",
-        "wipeup",
-        "dissolve"
-      ],
-      "use_count": 0,
-      "last_used_at": null,
-      "origin": "researched_ollama_local",
-      "inspired_by": "Maybank Singapore says cybersecurity breach affects 1,160 customers - Anadolu Ajansı",
-      "created_at": "2026-12-28T08:12:40.698754+00:00"
-    },
-    {
-      "id": "secure_ai_advice",
-      "name": "AI Betrayal Alert",
-      "layout_engine": "chat_dialogue",
-      "description": "Engaging chat thread dialogue with a dynamic camera movement, highlighting the risky behavior of AI chatbots in medical advice scenarios.",
-      "best_for": [
-        "ai_chatbots",
-        "medical_advice",
-        "shorts_video",
-        "safe_drugs",
-        "user_interactions"
-      ],
-      "bg_color": "#0A0F1E",
-      "primary_color": "#38BDF8",
-      "secondary_color": "#F59E0B",
-      "badge_label": "UPPERCASE_AI",
-      "camera_pack": [
-        "push_in",
-        "pan_lr",
-        "pull_out",
-        "drift_up"
-      ],
-      "transition_pack": [
-        "fade",
-        "smoothleft",
-        "wipeup",
-        "dissolve"
-      ],
-      "use_count": 0,
-      "last_used_at": null,
-      "origin": "researched_ollama_local",
-      "inspired_by": "Study finds AI chatbots abandon safe medical advice when users push back",
-      "created_at": "2026-12-28T08:44:21.378334+00:00"
     },
     {
       "id": "late_night_signal",
