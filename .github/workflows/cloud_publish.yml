@@ -92,15 +92,15 @@ jobs:
           {
             echo "AUTO_UPLOAD_PRIVACY=public"
             echo "GEMINI_MODEL=gemini-3.5-flash-lite"
-            [ -n "$GEMINI_API_KEY" ] && echo "GEMINI_API_KEY=$GEMINI_API_KEY"
-            [ -n "$YOUTUBE_CLIENT_ID" ] && echo "YOUTUBE_CLIENT_ID=$YOUTUBE_CLIENT_ID"
-            [ -n "$YOUTUBE_CLIENT_SECRET" ] && echo "YOUTUBE_CLIENT_SECRET=$YOUTUBE_CLIENT_SECRET"
-            [ -n "$YOUTUBE_REFRESH_TOKEN" ] && echo "YOUTUBE_REFRESH_TOKEN=$YOUTUBE_REFRESH_TOKEN"
-            [ -n "$BRAND_YT_HANDLE" ] && echo "BRAND_YT_HANDLE=$BRAND_YT_HANDLE"
-            [ -n "$BRAND_IG_HANDLE" ] && echo "BRAND_IG_HANDLE=$BRAND_IG_HANDLE"
-            [ -n "$AFFILIATE_LINKS_TEXT" ] && echo "AFFILIATE_LINKS_TEXT=$AFFILIATE_LINKS_TEXT"
-            [ -n "$META_FB_PAGE_ID" ] && echo "META_FB_PAGE_ID=$META_FB_PAGE_ID"
-            [ -n "$META_PAGE_ACCESS_TOKEN" ] && echo "META_PAGE_ACCESS_TOKEN=$META_PAGE_ACCESS_TOKEN"
+            if [ -n "$GEMINI_API_KEY" ]; then echo "GEMINI_API_KEY=$GEMINI_API_KEY"; fi
+            if [ -n "$YOUTUBE_CLIENT_ID" ]; then echo "YOUTUBE_CLIENT_ID=$YOUTUBE_CLIENT_ID"; fi
+            if [ -n "$YOUTUBE_CLIENT_SECRET" ]; then echo "YOUTUBE_CLIENT_SECRET=$YOUTUBE_CLIENT_SECRET"; fi
+            if [ -n "$YOUTUBE_REFRESH_TOKEN" ]; then echo "YOUTUBE_REFRESH_TOKEN=$YOUTUBE_REFRESH_TOKEN"; fi
+            if [ -n "$BRAND_YT_HANDLE" ]; then echo "BRAND_YT_HANDLE=$BRAND_YT_HANDLE"; fi
+            if [ -n "$BRAND_IG_HANDLE" ]; then echo "BRAND_IG_HANDLE=$BRAND_IG_HANDLE"; fi
+            if [ -n "$AFFILIATE_LINKS_TEXT" ]; then echo "AFFILIATE_LINKS_TEXT=$AFFILIATE_LINKS_TEXT"; fi
+            if [ -n "$META_FB_PAGE_ID" ]; then echo "META_FB_PAGE_ID=$META_FB_PAGE_ID"; fi
+            if [ -n "$META_PAGE_ACCESS_TOKEN" ]; then echo "META_PAGE_ACCESS_TOKEN=$META_PAGE_ACCESS_TOKEN"; fi
           } > .env
 
       - name: Run Short or Weekly 16:9 Roundup
